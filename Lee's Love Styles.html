@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>What's Your Love Style?</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --coral: #f43f5e;
+      --coral-light: #ffe4e6;
+      --teal: #0d9488;
+      --teal-light: #ccfbf1;
+      --blue: #2563eb;
+      --blue-light: #dbeafe;
+      --orange: #ea580c;
+      --orange-light: #ffedd5;
+      --purple: #9333ea;
+      --purple-light: #f3e8ff;
+      --border: #e2e8f0;
+      --shadow-sm: 0 2px 4px rgba(0,0,0,0.04);
+      --shadow-md: 0 6px 16px rgba(0,0,0,0.08);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 800px;
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 36px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 10px;
+      }
+      .app-container {
+        padding: 20px 16px;
+      }
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1, h2, h3 {
+      color: var(--text-main);
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: -0.02em;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 24px;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      margin-bottom: 16px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 20px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 28px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      background: #e2e8f0;
+      color: var(--text-main);
+      padding: 14px 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+      filter: brightness(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--coral);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #e11d48;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 32px 0;
+    }
+
+    @media (max-width: 500px) {
+      .hero-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .hero-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-card .icon {
+      font-size: 2rem;
+    }
+
+    .hero-card .label {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .progress-container {
+      margin-bottom: 28px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar-bg {
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--coral);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .question-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-card {
+      border: 2px solid var(--border);
+      background: var(--card-bg);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 1rem;
+      color: var(--text-main);
+      text-align: left;
+    }
+
+    .option-card:hover {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .option-card.selected {
+      border-color: var(--coral);
+      background: var(--coral-light);
+      font-weight: 600;
+    }
+
+    .checkmark {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: transparent;
+      flex-shrink: 0;
+      margin-left: 12px;
+    }
+
+    .option-card.selected .checkmark {
+      background: var(--coral);
+      border-color: var(--coral);
+      color: white;
+    }
+
+    .scale-container {
+      margin: 20px 0;
+    }
+
+    .scale-options {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .scale-btn {
+      flex: 1;
+      aspect-ratio: 1;
+      max-width: 64px;
+      border: 2px solid var(--border);
+      border-radius: 50%;
+      background: var(--card-bg);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      margin: 0 auto;
+    }
+
+    .scale-btn:hover {
+      border-color: var(--coral);
+      background: var(--coral-light);
+    }
+
+    .scale-btn.selected {
+      background: var(--coral);
+      border-color: var(--coral);
+      color: white;
+      transform: scale(1.08);
+    }
+
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      padding: 0 4px;
+    }
+
+    .priority-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .priority-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .priority-card {
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .priority-card:hover {
+      border-color: var(--coral);
+      transform: translateY(-2px);
+    }
+
+    .priority-card.selected {
+      border-color: var(--coral);
+      background: var(--coral-light);
+    }
+
+    .priority-card .icon {
+      font-size: 1.75rem;
+    }
+
+    .priority-card .text {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .style-banner {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .style-banner.primary {
+      border-color: var(--coral);
+      background: var(--coral-light);
+    }
+
+    .style-banner .icon {
+      font-size: 3rem;
+    }
+
+    .style-banner .name {
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    .style-banner .tagline {
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--coral);
+    }
+
+    .style-banner .desc {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      max-width: 580px;
+      text-align: center;
+    }
+
+    .profile-scores {
+      margin: 28px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .score-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      width: 130px;
+    }
+
+    .dots-container {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      transition: background 0.4s ease;
+    }
+
+    .dot.filled {
+      background: var(--coral);
+    }
+
+    .score-num {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      width: 45px;
+      text-align: right;
+    }
+
+    .edu-note {
+      background: #f1f5f9;
+      border-left: 4px solid var(--teal);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 24px;
+      text-align: left;
+    }
+
+    .edu-note p + p {
+      margin-top: 6px;
+    }
+
+    .teaching-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin: 24px 0;
+    }
+
+    @media (max-width: 640px) {
+      .teaching-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .teach-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .teach-card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .teach-card-header .icon {
+      font-size: 1.75rem;
+    }
+
+    .teach-card-header .title-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .teach-card-header .name {
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .teach-card-header .tagline {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--coral);
+      letter-spacing: 0.05em;
+    }
+
+    .teach-card ul {
+      padding-left: 18px;
+      font-size: 0.875rem;
+      color: var(--text-main);
+    }
+
+    .teach-card ul li {
+      margin-bottom: 4px;
+    }
+
+    .teach-card .reminder {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      font-style: italic;
+      color: var(--text-muted);
+      background: #ffffff;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .compare-container {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin: 24px 0;
+    }
+
+    @media (max-width: 600px) {
+      .compare-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .compare-card {
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      background: var(--bg);
+      text-align: center;
+    }
+
+    .compare-card.q1 {
+      border-color: var(--blue);
+    }
+
+    .compare-card.q2 {
+      border-color: var(--coral);
+    }
+
+    .compare-card h3 {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .compare-card h4 {
+      font-size: 1.1rem;
+      margin-bottom: 16px;
+      color: var(--text-main);
+    }
+
+    .compare-list {
+      list-style: none;
+      text-align: left;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .compare-caption {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .compare-footer {
+      text-align: center;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-main);
+      margin-top: 16px;
+      padding: 12px;
+      background: var(--coral-light);
+      border-radius: var(--radius-sm);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- 1. OPENING SCREEN -->
+    <div id="screen-start" class="screen active">
+      <h1>WHAT’S YOUR LOVE STYLE?</h1>
+      
+      <div class="hero-grid">
+        <div class="hero-card"><span class="icon">❤️</span><span class="label">Eros</span></div>
+        <div class="hero-card"><span class="icon">🎲</span><span class="label">Ludus</span></div>
+        <div class="hero-card"><span class="icon">👥</span><span class="label">Storge</span></div>
+        <div class="hero-card"><span class="icon">🧩</span><span class="label">Pragma</span></div>
+        <div class="hero-card"><span class="icon">🌪️</span><span class="label">Mania</span></div>
+        <div class="hero-card"><span class="icon">🤲</span><span class="label">Agape</span></div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="startQuiz()">START QUIZ →</button>
+      </div>
+    </div>
+
+    <!-- 2. QUIZ SCREEN -->
+    <div id="screen-quiz" class="screen">
+      <div class="subtitle">HOW DO YOU TEND TO APPROACH LOVE?</div>
+
+      <div class="progress-container">
+        <div class="progress-header">
+          <span id="progress-text">Question 1 of 12</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="progress-bar" class="progress-bar-fill"></div>
+        </div>
+      </div>
+
+      <div id="question-card">
+        <!-- Rendered via JS -->
+      </div>
+
+      <div class="btn-group">
+        <button id="btn-back" class="btn btn-secondary" onclick="prevQuestion()" style="display:none;">← BACK</button>
+        <button id="btn-next" class="btn btn-primary" onclick="nextQuestion()" disabled>NEXT →</button>
+      </div>
+    </div>
+
+    <!-- 3. RESULTS SCREEN -->
+    <div id="screen-results" class="screen">
+      <div class="subtitle">YOUR LOVE STYLE</div>
+
+      <div id="primary-result-container">
+        <!-- Populated via JS -->
+      </div>
+
+      <div id="secondary-result-container">
+        <!-- Populated via JS -->
+      </div>
+
+      <div class="subtitle" style="margin-top: 28px; margin-bottom: 12px;">SIX-STYLE PROFILE</div>
+      <div class="profile-scores" id="profile-scores">
+        <!-- Populated via JS -->
+      </div>
+
+      <div class="edu-note">
+        <p>Love styles are different approaches to romantic love, not fixed labels. People may show more than one style, and their approach can vary across relationships and situations.</p>
+        <p><strong>Note:</strong> This activity is for classroom reflection and discussion, not psychological diagnosis.</p>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="showScreen('screen-styles')">MEET THE SIX LOVE STYLES →</button>
+        <button class="btn btn-secondary" onclick="resetQuiz()">RETAKE QUIZ</button>
+      </div>
+    </div>
+
+    <!-- 4. TEACHING SCREEN 1: MEET THE SIX LOVE STYLES -->
+    <div id="screen-styles" class="screen">
+      <h2>MEET THE SIX LOVE STYLES</h2>
+      
+      <div class="teaching-grid">
+        <div class="teach-card">
+          <div class="teach-card-header">
+            <span class="icon">❤️</span>
+            <div class="title-wrap">
+              <span class="name">EROS</span>
+              <span class="tagline">CHEMISTRY</span>
+            </div>
+          </div>
+          <ul>
+            <li>Attraction</li>
+            <li>Romantic intensity</li>
+            <li>Physical chemistry</li>
+          </ul>
+        </div>
+
+        <div class="teach-card">
+          <div class="teach-card-header">
+            <span class="icon">🎲</span>
+            <div class="title-wrap">
+              <span class="name">LUDUS</span>
+              <span class="tagline">FUN</span>
+            </div>
+          </div>
+          <ul>
+            <li>Playful</li>
+            <li>Flirtatious</li>
+            <li>Less serious</li>
+            <li>Enjoys excitement</li>
+          </ul>
+        </div>
+
+        <div class="teach-card">
+          <div class="teach-card-header">
+            <span class="icon">👥</span>
+            <div class="title-wrap">
+              <span class="name">STORGE</span>
+              <span class="tagline">FRIENDSHIP</span>
+            </div>
+          </div>
+          <ul>
+            <li>Companionship</li>
+            <li>Comfort</li>
+            <li>Gradual development</li>
+            <li>Friendship-based love</li>
+          </ul>
+        </div>
+
+        <div class="teach-card">
+          <div class="teach-card-header">
+            <span class="icon">🧩</span>
+            <div class="title-wrap">
+              <span class="name">PRAGMA</span>
+              <span class="tagline">COMPATIBILITY</span>
+            </div>
+          </div>
+          <ul>
+            <li>Practical</li>
+            <li>Values fit</li>
+            <li>Lifestyle fit</li>
+            <li>Future-oriented</li>
+          </ul>
+        </div>
+
+        <div class="teach-card">
+          <div class="teach-card-header">
+            <span class="icon">🌪️</span>
+            <div class="title-wrap">
+              <span class="name">MANIA</span>
+              <span class="tagline">INTENSITY</span>
+            </div>
+          </div>
+          <ul>
+            <li>Emotionally intense</li>
+            <li>Reassurance-seeking</li>
+            <li>Jealousy or possessiveness may occur</li>
+          </ul>
+          <div class="reminder">Lecturer Note: Intensity does not automatically mean relationship quality.</div>
+        </div>
+
+        <div class="teach-card">
+          <div class="teach-card-header">
+            <span class="icon">🤲</span>
+            <div class="title-wrap">
+              <span class="name">AGAPE</span>
+              <span class="tagline">GIVING</span>
+            </div>
+          </div>
+          <ul>
+            <li>Compassionate</li>
+            <li>Supportive</li>
+            <li>Concerned with partner wellbeing</li>
+            <li>Self-giving</li>
+          </ul>
+          <div class="reminder">Lecturer Note: Selflessness should not be confused with having no boundaries.</div>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="showScreen('screen-compare')">COMPARE THE TWO QUIZZES →</button>
+        <button class="btn btn-secondary" onclick="showScreen('screen-results')">← BACK TO RESULTS</button>
+        <button class="btn btn-secondary" onclick="resetQuiz()">RETAKE QUIZ</button>
+      </div>
+    </div>
+
+    <!-- 5. TEACHING SCREEN 2: COMPARE TWO QUIZZES -->
+    <div id="screen-compare" class="screen">
+      <h2>TWO DIFFERENT QUESTIONS</h2>
+
+      <div class="compare-container">
+        <div class="compare-card q1">
+          <h3>QUIZ 1</h3>
+          <h4>WHAT MATTERS TO YOU?</h4>
+          <ul class="compare-list">
+            <li>❤️ Passion</li>
+            <li>💬 Intimacy</li>
+            <li>🛡️ Trust</li>
+            <li>🤝 Respect</li>
+          </ul>
+          <div class="compare-caption">Your relationship priorities</div>
+        </div>
+
+        <div class="compare-card q2">
+          <h3>QUIZ 2</h3>
+          <h4>HOW DO YOU TEND TO LOVE?</h4>
+          <ul class="compare-list">
+            <li>❤️ Eros</li>
+            <li>🎲 Ludus</li>
+            <li>👥 Storge</li>
+            <li>🧩 Pragma</li>
+            <li>🌪️ Mania</li>
+            <li>🤲 Agape</li>
+          </ul>
+          <div class="compare-caption">Your approach to romantic love</div>
+        </div>
+      </div>
+
+      <div class="compare-footer">
+        What you value and how you approach love are related — but they are not the same thing.
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="showScreen('screen-styles')">← BACK TO LOVE STYLES</button>
+        <button class="btn btn-primary" onclick="resetQuiz()">RETAKE QUIZ</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Style Information Metadata
+    const STYLE_INFO = {
+      eros: {
+        name: 'Eros',
+        icon: '❤️',
+        tagline: 'LOVE = CHEMISTRY',
+        desc: 'You tend to place importance on attraction, romantic intensity and a strong emotional or physical spark.'
+      },
+      ludus: {
+        name: 'Ludus',
+        icon: '🎲',
+        tagline: 'LOVE = FUN',
+        desc: 'You tend to enjoy the playful and exciting side of dating and may prefer not to become serious too quickly.'
+      },
+      storge: {
+        name: 'Storge',
+        icon: '👥',
+        tagline: 'LOVE = FRIENDSHIP',
+        desc: 'You tend to value comfort, companionship and relationships that develop gradually through friendship and familiarity.'
+      },
+      pragma: {
+        name: 'Pragma',
+        icon: '🧩',
+        tagline: 'LOVE = COMPATIBILITY',
+        desc: 'You tend to think about whether a relationship fits your values, lifestyle and future plans.'
+      },
+      mania: {
+        name: 'Mania',
+        icon: '🌪️',
+        tagline: 'LOVE = INTENSITY',
+        desc: 'You may experience romantic feelings very intensely and place strong importance on reassurance and knowing that your feelings are reciprocated.'
+      },
+      agape: {
+        name: 'Agape',
+        icon: '🤲',
+        tagline: 'LOVE = GIVING',
+        desc: 'You tend to express love through compassion, support and concern for another person’s wellbeing.',
+        note: 'Caring for someone does not mean giving up healthy personal boundaries.'
+      }
+    };
+
+    // Quiz Questions Data (B1 Accessible & Humorous Version)
+    const questions = [
+      {
+        id: 1,
+        type: 'mc',
+        text: 'You spot an attractive stranger. What catches your attention first?',
+        options: [
+          { text: 'An instant romantic spark when our eyes meet.', scores: { eros: 2 } },
+          { text: 'If we can joke around and tease each other right away.', scores: { ludus: 2 } },
+          { text: 'If they feel easy to talk to, like a comfortable friend.', scores: { storge: 2 } },
+          { text: 'A practical look—do we seem to have similar life goals?', scores: { pragma: 2 } }
+        ]
+      },
+      {
+        id: 2,
+        type: 'mc',
+        text: 'What if a close friend hints that they have romantic feelings for you?',
+        options: [
+          { text: 'Perfect! The best romance grows from a strong friendship.', scores: { storge: 2 } },
+          { text: 'Hmm, if I didn\'t feel a romantic spark from day one, it\'s hard to force it now.', scores: { eros: 2 } },
+          { text: 'Time to make a quick pros-and-cons list before making any moves.', scores: { pragma: 2 } },
+          { text: 'Keep it light! Let\'s flirt a little and see what happens.', scores: { ludus: 2 } }
+        ]
+      },
+      {
+        id: 3,
+        type: 'mc',
+        text: 'Your partner doesn\'t reply to your message for two hours. What is your first thought?',
+        options: [
+          { text: '"They are probably busy. They will text me when they can."', scores: { storge: 2 } },
+          { text: '"It has been two hours... why aren\'t they texting back?!"', scores: { mania: 2 } },
+          { text: '"Nice, time to focus on my own stuff uninterrupted."', scores: { ludus: 2 } },
+          { text: '"They are usually reliable, so there is no need to worry."', scores: { pragma: 2 } }
+        ]
+      },
+      {
+        id: 4,
+        type: 'mc',
+        text: 'If you could design your dream date, what would you choose?',
+        options: [
+          { text: 'A nice dinner with great chemistry and romantic energy.', scores: { eros: 2 } },
+          { text: 'Something fun and active—like arcade games or mini-golf.', scores: { ludus: 2 } },
+          { text: 'Relaxing at home, ordering takeout, and talking for hours like best friends.', scores: { storge: 2 } },
+          { text: 'Anything my partner really wants to do, because making them happy makes my day.', scores: { agape: 2 } }
+        ]
+      },
+      {
+        id: 5,
+        type: 'mc',
+        text: 'Before you decide to make a relationship official, what matters most?',
+        options: [
+          { text: '"Is the romantic and physical spark still strong?"', scores: { eros: 2 } },
+          { text: '"Do our study goals, careers, and future plans actually fit together?"', scores: { pragma: 2 } },
+          { text: '"Have we built a solid foundation of trust and friendship?"', scores: { storge: 2 } },
+          { text: '"Are they as crazy about me as I am about them?"', scores: { mania: 2 } }
+        ]
+      },
+      {
+        id: 6,
+        type: 'mc',
+        text: 'Your partner gets a dream opportunity to study abroad for a year. How do you react?',
+        options: [
+          { text: '"Go for it! I want you to succeed, even if I will miss you."', scores: { agape: 2 } },
+          { text: '"Let\'s sit down and seriously plan how long-distance fits our future."', scores: { pragma: 2 } },
+          { text: '"I am happy for you, but... what if you meet someone else there?"', scores: { mania: 2 } },
+          { text: '"A whole year? That\'s long. Maybe we shouldn\'t be too serious right now."', scores: { ludus: 2 } }
+        ]
+      },
+      {
+        id: 7,
+        type: 'scale',
+        text: '"If there is no physical attraction or spark, it is just a friendship, not a romance."',
+        targetStyle: 'eros',
+        labels: ['1 — Disagree (feelings grow)', '3 — Moderately', '5 — Agree (need chemistry!)']
+      },
+      {
+        id: 8,
+        type: 'scale',
+        text: '"Dating should feel like a fun game, not a serious job interview."',
+        targetStyle: 'ludus',
+        labels: ['1 — Disagree (love is serious)', '3 — Moderately', '5 — Agree (keep it light!)']
+      },
+      {
+        id: 9,
+        type: 'scale',
+        text: '"Good feelings are not enough—I need to know we match on lifestyle, money, and future goals."',
+        targetStyle: 'pragma',
+        labels: ['1 — Disagree (love conquers all)', '3 — Moderately', '5 — Agree (practicality first)']
+      },
+      {
+        id: 10,
+        type: 'scale',
+        text: '"When I really like someone, I worry about losing them or wonder if they feel the same."',
+        targetStyle: 'mania',
+        labels: ['1 — Not me (feel secure)', '3 — Sometimes', '5 — Yes (brain overanalyzes!)']
+      },
+      {
+        id: 11,
+        type: 'mc',
+        text: 'Your partner is having a terrible week. What is your automatic reaction?',
+        options: [
+          { text: 'Adjust my plans to cook for them, run errands, and care for them.', scores: { agape: 2 } },
+          { text: 'Offer practical help, but make sure both of our schedules stay on track.', scores: { pragma: 2 } },
+          { text: 'Give them a big hug and just sit with them so they do not feel alone.', scores: { storge: 2 } },
+          { text: 'Take them out for boba or dessert to cheer them up and lighten the mood.', scores: { ludus: 2 } }
+        ]
+      },
+      {
+        id: 12,
+        type: 'priority',
+        text: 'BE HONEST: WHICH STATEMENT FEELS MOST LIKE YOUR NATURAL APPROACH TO LOVE?',
+        options: [
+          { icon: '❤️', text: '"If there is no spark, what are we even doing?"', scores: { eros: 3 } },
+          { icon: '🎲', text: '"Love should not be stressful—let\'s just have fun!"', scores: { ludus: 3 } },
+          { icon: '👥', text: '"I want my partner to feel like my best friend."', scores: { storge: 3 } },
+          { icon: '🧩', text: '"Love is great, but our lives actually need to fit together."', scores: { pragma: 3 } },
+          { icon: '🌪️', text: '"When I love someone, I feel it intensely and need to know they feel it too."', scores: { mania: 3 } },
+          { icon: '🤲', text: '"True love means genuinely putting their happiness up there with mine."', scores: { agape: 3 } }
+        ]
+      }
+    ];
+
+    // State Tracking
+    let currentQuestionIndex = 0;
+    let selectedAnswers = new Array(questions.length).fill(null);
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    function startQuiz() {
+      currentQuestionIndex = 0;
+      selectedAnswers = new Array(questions.length).fill(null);
+      showScreen('screen-quiz');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = questions[currentQuestionIndex];
+      const card = document.getElementById('question-card');
+      const progressText = document.getElementById('progress-text');
+      const progressBar = document.getElementById('progress-bar');
+      const btnBack = document.getElementById('btn-back');
+      const btnNext = document.getElementById('btn-next');
+
+      progressText.textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+      progressBar.style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+
+      btnBack.style.display = currentQuestionIndex > 0 ? 'inline-flex' : 'none';
+
+      if (currentQuestionIndex === questions.length - 1) {
+        btnNext.textContent = 'SEE MY LOVE STYLE →';
+      } else {
+        btnNext.textContent = 'NEXT →';
+      }
+
+      const currentSelected = selectedAnswers[currentQuestionIndex];
+      btnNext.disabled = currentSelected === null;
+
+      let html = `<div class="question-title">${q.text}</div>`;
+
+      if (q.type === 'mc') {
+        html += `<div class="options-grid">`;
+        q.options.forEach((opt, idx) => {
+          const isSel = currentSelected === idx ? 'selected' : '';
+          html += `
+            <div class="option-card ${isSel}" onclick="selectOption(${idx})">
+              <span>${opt.text}</span>
+              <div class="checkmark">✓</div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      } else if (q.type === 'scale') {
+        const points = [1, 2, 3, 4, 5];
+        html += `
+          <div class="scale-container">
+            <div class="scale-options">
+        `;
+        points.forEach(val => {
+          const isSel = currentSelected === val ? 'selected' : '';
+          html += `
+            <button class="scale-btn ${isSel}" onclick="selectScale(${val})">${val}</button>
+          `;
+        });
+        html += `
+            </div>
+            <div class="scale-labels">
+              <span>${q.labels[0]}</span>
+              <span>${q.labels[1]}</span>
+              <span>${q.labels[2]}</span>
+            </div>
+          </div>
+        `;
+      } else if (q.type === 'priority') {
+        html += `<div class="priority-grid">`;
+        q.options.forEach((opt, idx) => {
+          const isSel = currentSelected === idx ? 'selected' : '';
+          html += `
+            <div class="priority-card ${isSel}" onclick="selectOption(${idx})">
+              <span class="icon">${opt.icon}</span>
+              <span class="text">${opt.text}</span>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      card.innerHTML = html;
+    }
+
+    function selectOption(index) {
+      selectedAnswers[currentQuestionIndex] = index;
+      renderQuestion();
+    }
+
+    function selectScale(val) {
+      selectedAnswers[currentQuestionIndex] = val;
+      renderQuestion();
+    }
+
+    function prevQuestion() {
+      if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (selectedAnswers[currentQuestionIndex] === null) return;
+
+      if (currentQuestionIndex < questions.length - 1) {
+        currentQuestionIndex++;
+        renderQuestion();
+      } else {
+        calculateAndDisplayResults();
+      }
+    }
+
+    function calculateAndDisplayResults() {
+      const rawScores = { eros: 0, ludus: 0, storge: 0, pragma: 0, mania: 0, agape: 0 };
+
+      questions.forEach((q, idx) => {
+        const ans = selectedAnswers[idx];
+        if (ans === null) return;
+
+        if (q.type === 'mc' || q.type === 'priority') {
+          const opt = q.options[ans];
+          for (let style in opt.scores) {
+            rawScores[style] += opt.scores[style];
+          }
+        } else if (q.type === 'scale') {
+          const scaleMap = { 1: 0, 2: 0.5, 3: 1, 4: 1.5, 5: 2 };
+          const pts = scaleMap[ans] || 0;
+          rawScores[q.targetStyle] += pts;
+        }
+      });
+
+      const rawValues = Object.values(rawScores);
+      const minRaw = Math.min(...rawValues);
+      const maxRaw = Math.max(...rawValues);
+
+      const normScores = {};
+      for (let style in rawScores) {
+        if (maxRaw === minRaw) {
+          normScores[style] = 3;
+        } else {
+          const prop = (rawScores[style] - minRaw) / (maxRaw - minRaw);
+          normScores[style] = Math.round(1 + prop * 4);
+        }
+      }
+
+      const sortedStyles = Object.keys(rawScores).sort((a, b) => {
+        if (rawScores[b] !== rawScores[a]) {
+          return rawScores[b] - rawScores[a];
+        }
+        return normScores[b] - normScores[a];
+      });
+
+      const topStyleKey = sortedStyles[0];
+      const secondStyleKey = sortedStyles[1];
+
+      const topRaw = rawScores[topStyleKey];
+      const secondRaw = rawScores[secondStyleKey];
+      const thirdRaw = rawScores[sortedStyles[2]];
+
+      const isBlend = topRaw === secondRaw;
+      const isMixed = (topRaw === secondRaw && topRaw === thirdRaw) || (maxRaw - minRaw <= 1.5);
+
+      renderResultsUI(sortedStyles, normScores, isBlend, isMixed);
+      showScreen('screen-results');
+    }
+
+    function renderResultsUI(sortedStyles, normScores, isBlend, isMixed) {
+      const primaryContainer = document.getElementById('primary-result-container');
+      const secondaryContainer = document.getElementById('secondary-result-container');
+      const profileScores = document.getElementById('profile-scores');
+
+      const topKey = sortedStyles[0];
+      const topStyle = STYLE_INFO[topKey];
+      const secondKey = sortedStyles[1];
+      const secondStyle = STYLE_INFO[secondKey];
+
+      if (isMixed) {
+        primaryContainer.innerHTML = `
+          <div class="subtitle">YOUR APPROACH TO LOVE IS MIXED</div>
+          <div class="style-banner primary">
+            <span class="icon">✨</span>
+            <span class="name">BALANCED / MIXED PROFILE</span>
+            <p class="desc" style="margin-top:8px;">Your responses suggest that you draw on several different approaches to romantic love rather than strongly favouring only one.</p>
+          </div>
+        `;
+        secondaryContainer.innerHTML = '';
+      } else if (isBlend) {
+        primaryContainer.innerHTML = `
+          <div class="subtitle">YOUR LOVE STYLE IS A BLEND</div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
+            <div class="style-banner primary">
+              <span class="icon">${topStyle.icon}</span>
+              <span class="name">${topStyle.name.toUpperCase()}</span>
+              <span class="tagline">${topStyle.tagline}</span>
+              <p class="desc">${topStyle.desc}</p>
+            </div>
+            <div class="style-banner primary">
+              <span class="icon">${secondStyle.icon}</span>
+              <span class="name">${secondStyle.name.toUpperCase()}</span>
+              <span class="tagline">${secondStyle.tagline}</span>
+              <p class="desc">${secondStyle.desc}</p>
+            </div>
+          </div>
+        `;
+        secondaryContainer.innerHTML = '';
+      } else {
+        let primaryHtml = `
+          <div class="subtitle">YOUR STRONGEST TENDENCY</div>
+          <div class="style-banner primary">
+            <span class="icon">${topStyle.icon}</span>
+            <span class="name">${topStyle.name.toUpperCase()}</span>
+            <span class="tagline">${topStyle.tagline}</span>
+            <p class="desc">${topStyle.desc}</p>
+            ${topStyle.note ? `<div style="font-size:0.8rem; font-style:italic; margin-top:6px; color:var(--text-muted);">${topStyle.note}</div>` : ''}
+          </div>
+        `;
+        primaryContainer.innerHTML = primaryHtml;
+
+        const pairText = getPairInterpretation(topKey, secondKey);
+
+        let secondaryHtml = `
+          <div class="subtitle" style="margin-top: 24px;">YOUR SECONDARY TENDENCY</div>
+          <div class="style-banner">
+            <span class="icon">${secondStyle.icon}</span>
+            <span class="name">${secondStyle.name.toUpperCase()}</span>
+            <span class="tagline">${secondStyle.tagline}</span>
+            <p class="desc">${secondStyle.desc}</p>
+          </div>
+        `;
+
+        if (pairText) {
+          secondaryHtml += `
+            <div style="margin-top:16px; background:#f1f5f9; padding:14px; border-radius:var(--radius-sm); font-size:0.95rem; text-align:center;">
+              <strong>Combined Profile Insight:</strong> ${pairText}
+            </div>
+          `;
+        }
+
+        secondaryContainer.innerHTML = secondaryHtml;
+      }
+
+      const allStylesKeys = ['eros', 'ludus', 'storge', 'pragma', 'mania', 'agape'];
+      let scoresHtml = '';
+
+      allStylesKeys.forEach(key => {
+        const info = STYLE_INFO[key];
+        const scoreVal = normScores[key];
+
+        let dotsHtml = '';
+        for (let i = 1; i <= 5; i++) {
+          const filled = i <= scoreVal ? 'filled' : '';
+          dotsHtml += `<span class="dot ${filled}"></span>`;
+        }
+
+        scoresHtml += `
+          <div class="score-row">
+            <div class="score-info">
+              <span>${info.icon}</span>
+              <span>${info.name}</span>
+            </div>
+            <div class="dots-container">
+              ${dotsHtml}
+            </div>
+            <div class="score-num">${scoreVal} / 5</div>
+          </div>
+        `;
+      });
+
+      profileScores.innerHTML = scoresHtml;
+    }
+
+    function getPairInterpretation(k1, k2) {
+      const pair = [k1, k2].sort().join('+');
+      const combos = {
+        'pragma+storge': 'You tend to value relationships that grow through friendship, but you also think carefully about whether the relationship fits your values and future.',
+        'eros+storge': 'You value romantic chemistry, but you also want your relationship to develop a strong sense of friendship and companionship.',
+        'agape+pragma': 'You tend to balance practical compatibility with a strong desire to support and care for your partner.',
+        'eros+mania': 'You may experience romance intensely, with strong attraction and a desire for reassurance that your feelings are reciprocated.',
+        'eros+ludus': 'You tend to enjoy attraction, excitement and the playful side of romantic relationships.',
+        'agape+storge': 'You tend to approach love through companionship, care and a desire to support the person you are close to.'
+      };
+
+      if (combos[pair]) return combos[pair];
+
+      const i1 = STYLE_INFO[k1];
+      const i2 = STYLE_INFO[k2];
+      return `Your approach combines ${i1.name} (${i1.tagline.toLowerCase()}) with elements of ${i2.name} (${i2.tagline.toLowerCase()}).`;
+    }
+
+    function resetQuiz() {
+      currentQuestionIndex = 0;
+      selectedAnswers = new Array(questions.length).fill(null);
+      showScreen('screen-start');
+    }
+  </script>
+</body>
+</html>
